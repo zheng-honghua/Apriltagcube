@@ -29,9 +29,13 @@ trap 'rm -rf "$build_dir"' EXIT
 build_app="$build_dir/AprilTag方块.app"
 contents="$build_app/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
-MACOSX_DEPLOYMENT_TARGET=14.0 /usr/bin/swiftc -parse-as-library -O -swift-version 5 "$source_dir/App.swift" -o "$contents/MacOS/AprilTagCube"
+/usr/bin/swiftc -target "$(uname -m)-apple-macosx14.0" -parse-as-library -O -swift-version 5 \
+    "$source_dir/App.swift" "$source_dir/DesignWorkspace.swift" "$source_dir/AssemblyEditor.swift" \
+    "$source_dir/AssemblyViewport.swift" -o "$contents/MacOS/AprilTagCube"
 cp "$source_dir/Info.plist" "$contents/Info.plist"
-cp "$source_dir/families.json" "$source_dir/exporter.py" "$source_dir/AprilTag-LICENSE.txt" "$source_dir/AppIcon.icns" "$contents/Resources/"
+cp "$source_dir/families.json" "$source_dir/aruco.json" "$source_dir/exporter.py" \
+    "$source_dir/AprilTag-LICENSE.txt" "$source_dir/OpenCV-LICENSE.txt" "$source_dir/AppIcon.icns" "$contents/Resources/"
+cp "$project_dir/LICENSE" "$contents/Resources/Project-LICENSE.txt"
 
 if [[ -n "$portable" ]]; then
     app_dir="$project_dir/dist/macos/AprilTag方块.app"
